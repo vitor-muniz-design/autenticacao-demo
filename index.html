@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autenticação — demonstração</title>
+<style>
+:root{--verde:#0e9f6e;--azul:#0b6bcb;--escuro:#073b4c;--fundo:#eef7f2;--card:#fff;--texto:#12303a;--muted:#5b7480;--linha:#dcebe2;--erro:#b3261e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(160deg,#dff3e7,#d8ecfb 60%,#eef7f2);color:var(--texto);min-height:100vh;padding:20px 16px 40px}
+.wrap{max-width:760px;margin:0 auto}
+header{text-align:center;margin:12px 0 20px}
+.selo{display:inline-block;background:var(--escuro);color:#bff0d6;font-size:12px;letter-spacing:.14em;font-weight:700;padding:6px 12px;border-radius:999px}
+h1{font-size:clamp(32px,9vw,50px);line-height:1.05;margin:12px 0 6px;color:var(--escuro)}
+h1 span{background:linear-gradient(90deg,var(--verde),var(--azul));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:16px}
+.card{background:var(--card);border:1px solid var(--linha);border-radius:22px;padding:22px;box-shadow:0 10px 28px rgba(7,59,76,.08);margin-bottom:14px}
+input,select,textarea{width:100%;font-size:16px;padding:13px 14px;border:2px solid var(--linha);border-radius:14px;background:#fff;color:var(--texto);outline:none;font-family:inherit}
+input:focus,select:focus,textarea:focus{border-color:var(--verde)}
+label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px;color:var(--escuro)}
+button{font-size:16px;font-weight:700;border:0;border-radius:14px;padding:13px 18px;background:linear-gradient(90deg,var(--verde),var(--azul));color:#fff;cursor:pointer;font-family:inherit}
+button:active{transform:scale(.98)}
+button.sec{background:#fff;color:var(--escuro);border:1px solid var(--linha)}
+button.perigo{background:#fff;color:var(--erro);border:1px solid #f0c4c0}
+.linha{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.linha>*{flex:1}
+.grade{display:grid;gap:12px}
+@media(min-width:640px){.grade2{grid-template-columns:repeat(2,1fr)}.grade3{grid-template-columns:repeat(3,1fr)}}
+.mini{background:var(--fundo);border-radius:16px;padding:14px}
+.mini b{display:block;font-size:22px;color:var(--escuro)}
+.mini span{font-size:13px;color:var(--muted)}
+.aviso{background:#fff8e1;border:1px solid #f0dfa8;color:#6b5510;border-radius:16px;padding:14px;margin-bottom:14px;font-size:14px}
+.erro{color:var(--erro);font-weight:600;margin-top:10px}
+.ok{color:var(--verde);font-weight:700;margin-top:10px}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:26px}
+.barra{height:10px;background:var(--linha);border-radius:999px;overflow:hidden}
+.barra i{display:block;height:100%;background:linear-gradient(90deg,var(--verde),var(--azul));transition:width .3s}
+.chip{display:inline-block;background:var(--fundo);border:1px solid var(--linha);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:600;margin:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><span class="selo">DEMONSTRAÇÃO</span><h1>Tela de <span>Login</span></h1><p class="sub">Validação de e-mail e senha feita só no navegador.</p></header>
+
+<div class="aviso">Demonstração de interface. Nenhuma senha é enviada ou guardada: a validação acontece só nesta página e some ao fechar.</div>
+<div class="card" id="tela-login">
+<label for="email">E-mail</label>
+<input id="email" type="email" placeholder="voce@exemplo.com" autocomplete="email">
+<label for="senha">Senha</label>
+<input id="senha" type="password" placeholder="Pelo menos 8 caracteres" autocomplete="current-password">
+<div class="barra" style="margin-top:10px"><i id="forca" style="width:0%"></i></div>
+<p id="forca-texto" style="color:var(--muted);font-size:13px;margin-top:6px">Força da senha: digite para medir.</p>
+<button id="entrar" style="width:100%;margin-top:16px">Entrar</button>
+<p id="mensagem"></p>
+<p style="color:var(--muted);font-size:14px;margin-top:14px">Para testar, use qualquer e-mail válido e uma senha com pelo menos 8 caracteres, uma letra e um número.</p>
+</div>
+<div class="card" id="tela-dentro" hidden style="text-align:center">
+<p style="font-size:24px;font-weight:800;color:var(--escuro)">Você entrou</p>
+<p id="quem" style="color:var(--muted);margin:8px 0 18px"></p>
+<button id="sair" class="sec" style="width:100%">Sair</button>
+</div>
+
+<footer>Projeto de estudo de front-end.</footer>
+</div>
+<script>
+"use strict";
+
+const $=id=>document.getElementById(id);
+function medir(senha){
+ let pontos=0;
+ if(senha.length>=8)pontos++;
+ if(senha.length>=12)pontos++;
+ if(/[a-z]/.test(senha)&&/[A-Z]/.test(senha))pontos++;
+ if(/\d/.test(senha))pontos++;
+ if(/[^A-Za-z0-9]/.test(senha))pontos++;
+ return pontos;
+}
+$("senha").addEventListener("input",function(){
+ const p=medir($("senha").value);
+ $("forca").style.width=(p/5*100)+"%";
+ $("forca-texto").textContent="Força da senha: "+["muito fraca","fraca","razoável","boa","forte","muito forte"][p]+".";
+});
+$("entrar").addEventListener("click",function(){
+ const email=$("email").value.trim(),senha=$("senha").value,msg=$("mensagem");
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg.className="erro";msg.textContent="Confira o e-mail: ele precisa ter @ e um domínio válido.";return;}
+ if(senha.length<8||!/[A-Za-z]/.test(senha)||!/\d/.test(senha)){msg.className="erro";msg.textContent="A senha precisa de pelo menos 8 caracteres, uma letra e um número.";return;}
+ msg.className="ok";msg.textContent="Validação aprovada.";
+ $("tela-login").hidden=true;$("tela-dentro").hidden=false;
+ $("quem").textContent="Sessão de demonstração para "+email+". Nada foi guardado.";
+ $("senha").value="";
+});
+$("sair").addEventListener("click",function(){
+ $("tela-dentro").hidden=true;$("tela-login").hidden=false;$("mensagem").textContent="";
+});
+
+</script>
+</body>
+</html>
